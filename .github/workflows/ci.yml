@@ -18,8 +18,8 @@ jobs:
       MYSQL_PASSWORD: demo_ci_password
       MYSQL_PWD: demo_ci_password
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt
@@ -40,7 +40,7 @@ jobs:
             mysql -h 127.0.0.1 -u root --batch olist < "$f" > "outputs/$(basename "$f" .sql).tsv"
             cat "outputs/$(basename "$f" .sql).tsv"
           done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: olist-analytics
           path: outputs/
