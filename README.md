@@ -52,4 +52,16 @@ Delivered orders only for sales and repeat purchase metrics. Merchandise GMV is 
 
 ## Additional limitations
 
-LAG compares the preceding observed month, not necessarily the preceding calendar month; early sparse months should not be interpreted as normal growth. RFM quintiles split tied frequencies using customer ID, so scores are relative buckets, not evidence of distinct purchase behavior. Eight delivered orders lack dates required for delay analysis. Payments and item GMV plus freight need not match. CI validates selected counts and integrity, not every business assumption. Results are historical and not current market estimates.
+LAG retrieves the preceding observed month; growth is now reported only for consecutive calendar months. Early sparse months should not be interpreted as normal growth. RFM quintiles split tied frequencies using customer ID, so scores are relative buckets, not evidence of distinct purchase behavior. Eight delivered orders lack dates required for delay analysis. Payments and item GMV plus freight need not match. CI validates selected counts and integrity, not every business assumption. Results are historical and not current market estimates.
+
+## Visualizations
+
+Static SVG charts generated from the [verified corrected run](https://github.com/matheusmartinez776/sql-data-analytics/actions/runs/49047051068). Monthly chart covers January 2017–August 2018, excluding sparse 2016 observations.
+
+![monthly-gmv](docs/charts/monthly-gmv.svg)
+
+![top-categories](docs/charts/top-categories.svg)
+
+![top-states](docs/charts/top-states.svg)
+
+![delivery-reviews](docs/charts/delivery-reviews.svg)
