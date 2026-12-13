@@ -1,0 +1,3 @@
+WITH reviews AS (SELECT order_id,AVG(review_score) AS score FROM order_reviews GROUP BY order_id),
+delivery AS (SELECT o.order_id,CASE WHEN DATE(order_delivered_customer_date)>DATE(order_estimated_delivery_date) THEN 'late' ELSE 'on_time' END AS delivery_status,r.score FROM orders o LEFT JOIN reviews r USING(order_id) WHERE order_status='delivered' AND order_delivered_customer_date IS NOT NULL AND order_estimated_delivery_date IS NOT NULL)
+SELECT delivery_status,COUNT(*) AS orders,ROUND(100*COUNT(*)/SUM(COUNT(*)) OVER(),2) AS share_pct,COUNT(score) AS reviewed_orders,ROUND(AVG(score),2) AS avg_review,ROUND(100*AVG(score<=2),2) AS low_review_pct FROM delivery GROUP BY delivery_status;
