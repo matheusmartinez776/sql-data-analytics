@@ -1,0 +1,10 @@
+CREATE DATABASE IF NOT EXISTS olist CHARACTER SET utf8mb4;
+USE olist;
+CREATE TABLE IF NOT EXISTS customers (customer_id CHAR(32) PRIMARY KEY, customer_unique_id CHAR(32) NOT NULL, customer_state CHAR(2), INDEX(customer_unique_id)) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS orders (order_id CHAR(32) PRIMARY KEY, customer_id CHAR(32) NOT NULL, order_status VARCHAR(30), order_purchase_timestamp DATETIME, order_delivered_customer_date DATETIME NULL, order_estimated_delivery_date DATETIME NULL, INDEX(customer_id), INDEX(order_status,order_purchase_timestamp)) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS products (product_id CHAR(32) PRIMARY KEY, product_category_name VARCHAR(100)) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS sellers (seller_id CHAR(32) PRIMARY KEY, seller_state CHAR(2)) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS order_items (order_id CHAR(32), order_item_id INT, product_id CHAR(32), seller_id CHAR(32), price DECIMAL(12,2), freight_value DECIMAL(12,2), PRIMARY KEY(order_id,order_item_id), INDEX(product_id), INDEX(seller_id)) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS order_payments (order_id CHAR(32), payment_sequential INT, payment_value DECIMAL(12,2), payment_type VARCHAR(30), PRIMARY KEY(order_id,payment_sequential)) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS order_reviews (review_id CHAR(32), order_id CHAR(32), review_score INT, INDEX(order_id)) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS category_translation (product_category_name VARCHAR(100) PRIMARY KEY, product_category_name_english VARCHAR(100)) ENGINE=InnoDB;
