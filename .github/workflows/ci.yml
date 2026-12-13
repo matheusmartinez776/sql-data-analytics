@@ -1,0 +1,46 @@
+name: CI
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  analytics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: demo_ci_password
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=10
+    env:
+      MYSQL_PASSWORD: demo_ci_password
+      MYSQL_PWD: demo_ci_password
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - name: Download public dataset
+        run: |
+          mkdir -p data
+          curl -fL --retry 3 'https://www.kaggle.com/api/v1/datasets/download/olistbr/brazilian-ecommerce' -o /tmp/olist.zip
+          unzip -j /tmp/olist.zip '*.csv' -d data
+      - name: Create and populate database
+        run: |
+          mysql -h 127.0.0.1 -u root < sql/01_schema.sql
+          python scripts/load_data.py data
+      - run: python tests/validate.py
+      - name: Execute analytics
+        run: |
+          mkdir -p outputs
+          for f in sql/0[2-6]*.sql; do
+            mysql -h 127.0.0.1 -u root --batch olist < "$f" > "outputs/$(basename "$f" .sql).tsv"
+            cat "outputs/$(basename "$f" .sql).tsv"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: olist-analytics
+          path: outputs/
